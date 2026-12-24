@@ -1,0 +1,19 @@
+# ROS 2 build files
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node-RED data
+nodered_data/
+
+# MQTT temporary data
+mosquitto/data/
+mosquitto/log/
+
+# IDE
+.vscode/

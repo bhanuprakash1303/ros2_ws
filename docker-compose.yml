@@ -1,0 +1,35 @@
+services:
+  robot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ros2_autonomous_robot
+    restart: unless-stopped
+    command: >
+      bash -c 'source /opt/ros/jazzy/setup.bash;
+      source /ros2_ws/install/setup.bash;
+      ros2 run robot_controller move_robot_server &
+      SERVER_PID=$!;
+      sleep 3;
+      ros2 run robot_controller move_robot_client;
+      wait "$$SERVER_PID"'
+
+  mqtt:
+    image: eclipse-mosquitto:2
+    container_name: ros2_mqtt
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+
+  nodered:
+    image: nodered/node-red:latest
+    container_name: ros2_nodered
+    restart: unless-stopped
+    ports:
+      - "1880:1880"
+
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitto/log
+      - ./nodered_data:/data
