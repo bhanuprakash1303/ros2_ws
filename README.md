@@ -58,56 +58,20 @@ A custom ROS 2 Action Server manages movement requests, provides real-time feedb
 
 \## System Architecture
 
+flowchart TB
+    Client["ROS 2 Action Client"]
+    Server["ROS 2 Action Server"]
+    Robot["Simulated Robot"]
+    MQTT["MQTT Publisher"]
+    Broker["Eclipse Mosquitto"]
+    Dashboard["Node-RED Dashboard"]
 
-
-```text
-
-&#x20;            ROS 2 Action Client
-
-&#x20;                    |
-
-&#x20;                    v
-
-&#x20;            ROS 2 Action Server
-
-&#x20;                    |
-
-&#x20;                    v
-
-&#x20;             Simulated Robot
-
-&#x20;              /          \\
-
-&#x20;             /            \\
-
-&#x20;      Robot Telemetry    Action Status
-
-&#x20;             \\            /
-
-&#x20;              \\          /
-
-&#x20;                 MQTT
-
-&#x20;                  |
-
-&#x20;                  v
-
-&#x20;             Mosquitto
-
-&#x20;                  |
-
-&#x20;                  v
-
-&#x20;               Node-RED
-
-&#x20;                  |
-
-&#x20;                  v
-
-&#x20;            Live Dashboard
-
-```
-
+    Client <-->|Goal, Feedback, Result| Server
+    Server --> Robot
+    Robot --> Server
+    Server --> MQTT
+    MQTT -->|Telemetry and Action Status| Broker
+    Broker -->|MQTT Subscription| Dashboard
 
 
 \## Technologies Used
@@ -132,7 +96,31 @@ A custom ROS 2 Action Server manages movement requests, provides real-time feedb
 
 | Node-RED | Dashboard and visualization |
 
+Robot Execution Flow
 
+flowchart TD
+    A([Start]) --> B["Receive Movement Goal"]
+    B --> C{"Valid Coordinates?"}
+    C -->|No| R["Reject Goal"]
+    C -->|Yes| D{"Another Goal Active?"}
+    D -->|Yes| R
+    D -->|No| E{"Battery at least 20%?"}
+    E -->|No| R
+    E -->|Yes| F["Accept Goal"]
+    F --> G["Move Robot Towards Target"]
+    G --> H["Publish Position and Battery Feedback"]
+    H --> I["Publish MQTT Telemetry"]
+    I --> J{"Cancel Requested?"}
+    J -->|Yes| K["Cancel Movement"]
+    J -->|No| L{"Timeout or Battery Empty?"}
+    L -->|Yes| M["Abort Movement"]
+    L -->|No| N{"Target Reached?"}
+    N -->|No| G
+    N -->|Yes| O["Complete Movement"]
+    R --> P([End])
+    K --> P
+    M --> P
+    O --> P
 
 \## Project Structure
 
