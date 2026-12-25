@@ -1,4 +1,4 @@
-# ROS 2 Simulated Robot with Action Control and Live Monitoring
+# ROS 2 Robot Action Control with Live Telemetry 
 
 A containerized ROS 2 project featuring a simulated mobile robot, custom action server, real-time telemetry, MQTT communication, and a live Node-RED dashboard.
 
