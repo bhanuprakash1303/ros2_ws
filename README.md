@@ -142,11 +142,9 @@ ros2_ws/
 ### Clone the repository
 
 ```bash
-git clone YOUR_REPOSITORY_URL
-cd ros2-robot-portfolio
+git clone https://github.com/bhanuprakash1303/ros2_ws.git
+cd ros2_ws
 ```
-
-Replace `YOUR_REPOSITORY_URL` with your GitHub repository URL.
 
 ### Build and start the project
 
