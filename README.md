@@ -34,20 +34,21 @@ MQTT transmits robot telemetry and action status to a Node-RED dashboard for liv
 The following diagram illustrates the communication between the ROS 2 components, MQTT broker, and monitoring dashboard.
 
 ```mermaid
-flowchart TB
-    Client["ROS 2 Action Client"]
-    Server["ROS 2 Action Server"]
-    Robot["Simulated Robot"]
-    MQTT["MQTT Publisher"]
-    Broker["Eclipse Mosquitto"]
-    Dashboard["Node-RED Dashboard"]
 
-    Client <-->|"Goal, Feedback, Result"| Server
-    Server --> Robot
-    Robot --> Server
-    Server --> MQTT
-    MQTT --> Broker
-    Broker -->|"Telemetry and Action Status"| Dashboard
+flowchart LR
+    A["ROS 2 Action Client"] <-->|"Goal / Feedback / Result"| B["Action Server"]
+    B <--> C["Simulated Robot"]
+    B --> D["MQTT Publisher"]
+    D --> E["Mosquitto Broker"]
+    E --> F["Node-RED Dashboard"]
+
+    style A fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    style B fill:#dcfce7,stroke:#16a34a,color:#14532d
+    style C fill:#dcfce7,stroke:#16a34a,color:#14532d
+    style D fill:#fef3c7,stroke:#d97706,color:#78350f
+    style E fill:#fef3c7,stroke:#d97706,color:#78350f
+    style F fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+
 ```
 
 ## Robot Execution Flow
@@ -55,30 +56,28 @@ flowchart TB
 The following diagram illustrates how a movement request is validated, executed, monitored, and completed.
 
 ```mermaid
-flowchart TD
-    A([Start]) --> B["Receive Movement Goal"]
-    B --> C{"Valid Coordinates?"}
-    C -->|No| R["Reject Goal"]
-    C -->|Yes| D{"Another Goal Active?"}
-    D -->|Yes| R
-    D -->|No| E{"Battery at least 20%?"}
-    E -->|No| R
-    E -->|Yes| F["Accept Goal"]
-    F --> G["Move Robot Towards Target"]
-    G --> H["Publish Position and Battery Feedback"]
-    H --> I["Publish MQTT Telemetry"]
-    I --> J{"Cancel Requested?"}
-    J -->|Yes| K["Cancel Movement"]
-    J -->|No| L{"Timeout or Battery Empty?"}
-    L -->|Yes| M["Abort Movement"]
-    L -->|No| N{"Target Reached?"}
-    N -->|No| G
-    N -->|Yes| O["Complete Movement"]
+flowchart LR
+    A([Start]) --> B["Receive Goal"]
+    B --> C{"Goal Valid?"}
 
-    R --> P([End])
-    K --> P
-    M --> P
-    O --> P
+    C -->|No / Busy / Low Battery| R["Rejected"]
+    C -->|Yes| D["Accept Goal"]
+
+    D --> E["Move Robot"]
+    E --> F["Publish Feedback + MQTT"]
+    F --> G{"Next State?"}
+
+    G -->|Continue| E
+    G -->|Target Reached| H["Completed"]
+    G -->|Cancel Requested| I["Cancelled"]
+    G -->|Timeout / Battery Empty| J["Aborted"]
+
+    style A fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    style D fill:#dcfce7,stroke:#16a34a,color:#14532d
+    style H fill:#dcfce7,stroke:#16a34a,color:#14532d
+    style R fill:#fee2e2,stroke:#dc2626,color:#991b1b
+    style I fill:#fef3c7,stroke:#d97706,color:#78350f
+    style J fill:#fee2e2,stroke:#dc2626,color:#991b1b
 ```
 
 ## Technologies Used
