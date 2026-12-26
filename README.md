@@ -1,4 +1,4 @@
-# ROS 2 Robot Action Control with Live Telemetry 
+# ROS 2 Robot Action Control with Live Telemetry
 
 A containerized ROS 2 project featuring a simulated mobile robot, custom action server, real-time telemetry, MQTT communication, and a live Node-RED dashboard.
 
@@ -34,7 +34,6 @@ MQTT transmits robot telemetry and action status to a Node-RED dashboard for liv
 The following diagram illustrates the communication between the ROS 2 components, MQTT broker, and monitoring dashboard.
 
 ```mermaid
-
 flowchart LR
     A["ROS 2 Action Client"] <-->|"Goal / Feedback / Result"| B["Action Server"]
     B <--> C["Simulated Robot"]
@@ -48,7 +47,6 @@ flowchart LR
     style D fill:#fef3c7,stroke:#d97706,color:#78350f
     style E fill:#fef3c7,stroke:#d97706,color:#78350f
     style F fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
-
 ```
 
 ## Robot Execution Flow
@@ -120,8 +118,7 @@ ros2_ws/
 │   └── config/
 │       └── mosquitto.conf
 │
-├── nodered/
-│   ├── Dockerfile
+├── nodered_data/
 │   └── flows.json
 │
 ├── .gitignore
@@ -134,26 +131,28 @@ ros2_ws/
 
 ### Requirements
 
-- Docker Desktop
+- Windows with Docker Desktop
 - Docker Compose
 - Git
 
 ### Clone the repository
 
-```bash
+Open Windows CMD:
+
+```cmd
 git clone https://github.com/bhanuprakash1303/ros2_ws.git
 cd ros2_ws
 ```
 
 ### Build and start the project
 
-```bash
+```cmd
 docker compose up --build -d
 ```
 
 Check the running containers:
 
-```bash
+```cmd
 docker compose ps
 ```
 
@@ -161,36 +160,45 @@ The ROS 2 container automatically starts the action server and demonstration cli
 
 ### Access the dashboard
 
-Open:
+Open the following address in your browser:
 
 http://localhost:1880/dashboard
 
 The dashboard displays live robot telemetry, battery level, action status, and movement trajectory.
 
-### Send another movement goal
+### Send a custom movement goal
 
-Open a terminal in the project directory and run:
+Open a new Windows CMD window in the project directory.
 
-```bash
-docker compose exec robot bash
+Run the custom Python Action Client with its default target `(5.0, 3.0)`:
+
+```cmd
+docker exec -it ros2_autonomous_robot bash -c "source /opt/ros/jazzy/setup.bash && source /ros2_ws/install/setup.bash && ros2 run robot_controller move_robot_client"
 ```
 
-Inside the container, source the ROS 2 environment:
+To specify a different target, provide X and Y coordinates:
 
-```bash
-source /opt/ros/jazzy/setup.bash
-source /ros2_ws/install/setup.bash
+```cmd
+docker exec -it ros2_autonomous_robot bash -c "source /opt/ros/jazzy/setup.bash && source /ros2_ws/install/setup.bash && ros2 run robot_controller move_robot_client 8 -8"
 ```
 
-Send a movement goal:
+The client displays:
 
-```bash
-ros2 action send_goal /move_robot robot_interfaces/action/MoveRobot "{target_x: -3.0, target_y: 4.0}" --feedback
-```
+- Goal submission and acceptance.
+- Live robot position.
+- Remaining distance.
+- Battery level.
+- Final execution result.
+
+**Cancel an active movement:**
+
+Press `Ctrl + C` in the same CMD window running the Python Action Client.
+
+The client sends a cancellation request to the action server and displays the cancellation response and final robot state.
 
 ### Stop the project
 
-```bash
+```cmd
 docker compose down
 ```
 
@@ -271,5 +279,3 @@ The project includes automated unit tests and practical integration testing.
 
 MSc Control, Computer & Communications Engineering  
 Technische Hochschule Mittelhessen (THM), Germany
-
-
