@@ -1,4 +1,4 @@
-
+import sys
 import rclpy
 
 from rclpy.action import ActionClient
@@ -95,7 +95,11 @@ def main(args=None):
     )
 
     node = MoveRobotClient()
-    node.send_goal(5.0, 3.0)
+
+    target_x = float(sys.argv[1]) if len(sys.argv) > 1 else 5.0
+    target_y = float(sys.argv[2]) if len(sys.argv) > 2 else 3.0
+
+    node.send_goal(target_x, target_y)
 
     try:
         rclpy.spin(node)
